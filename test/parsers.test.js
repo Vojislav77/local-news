@@ -260,3 +260,50 @@ test('supports markAllRead, bookmarks, source editing, and OPML export/import', 
     await fs.rm(dataDir, { recursive: true, force: true });
   }
 });
+
+test('skips video embed URLs in media:content and falls back to media:thumbnail', () => {
+  const xml = `<?xml version="1.0" encoding="utf-8"?>
+    <rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
+      <channel>
+        <title>Video News</title>
+        <item>
+          <title>Interview with video embed</title>
+          <link>https://video.example/interview</link>
+          <media:content url="https://www.youtube.com/embed/abc123XYZ" duration="914" />
+          <media:thumbnail url="https://video.example/thumbs/interview.jpg" />
+        </item>
+      </channel>
+    </rss>`;
+
+  const feed = parseFeed(xml, 'https://video.example/feed/');
+  assert.equal(feed.articles[0].image, 'https://video.example/thumbs/interview.jpg');
+});
+
+test('pairs sibling image anchors with title anchors and ignores svg icons in HTML pages', () => {
+  const html = `<!doctype html>
+    <html>
+      <head><title>Najnovije - Portal</title></head>
+      <body>
+        <main>
+          <div class="card">
+            <a href="/story-one/">
+              <img src="/uploads/photo-one.webp" width="300" height="169" alt="Photo one" />
+            </a>
+            <div>
+              <a href="/story-one/">
+                <h2>Major policy debate opens in parliament today</h2>
+                <p>Lawmakers met for a four-hour session to review the new regional infrastructure proposal and budget timeline.</p>
+              </a>
+              <img src="/theme/images/emdash.svg" alt="icon" />
+            </div>
+          </div>
+        </main>
+      </body>
+    </html>`;
+
+  const parsed = parseHtmlArticles(html, 'https://portal.example/najnovije/');
+  assert.equal(parsed.articles.length, 1);
+  assert.equal(parsed.articles[0].title, 'Major policy debate opens in parliament today');
+  assert.equal(parsed.articles[0].image, 'https://portal.example/uploads/photo-one.webp');
+  assert.match(parsed.articles[0].excerpt, /Lawmakers met/);
+});

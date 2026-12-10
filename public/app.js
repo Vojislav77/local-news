@@ -557,6 +557,21 @@ function filteredArticles() {
     ));
   }
 
+  // Always surface newly arrived (unread) stories at the very top, newest first,
+  // instead of burying them inside 3-per-source groups further down the page.
+  if (state.filterMode !== 'saved') {
+    const fresh = [];
+    const rest = [];
+    for (const article of list) {
+      if (article.isNew) fresh.push(article);
+      else rest.push(article);
+    }
+    const orderedRest = !state.selectedSourceId && state.sortMode === 'mixed'
+      ? mixArticlesBySource(rest, MIX_PER_SOURCE)
+      : rest;
+    return [...fresh, ...orderedRest];
+  }
+
   if (!state.selectedSourceId && state.sortMode === 'mixed') {
     return mixArticlesBySource(list, MIX_PER_SOURCE);
   }
