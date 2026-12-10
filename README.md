@@ -50,7 +50,7 @@
 ## Quick Start
 
 ```bash
-git clone https://github.com/<your-username>/local-news.git
+git clone https://github.com/vojislav77/local-news.git
 cd local-news
 npm start
 ```
