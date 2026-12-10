@@ -50,6 +50,7 @@ export const TRANSLATIONS = {
     statusReady: 'Ready to refresh',
     statusOffline: 'Local app offline',
     statusChecking: 'Checking sources…',
+    statusRestoring: 'Restoring your sources…',
     statusLoading: 'Loading your feed…',
     statusUpdated: (rel) => `Updated ${rel}`,
     statusAttention: (n) => `${n} ${n === 1 ? 'source needs' : 'sources need'} attention`,
@@ -129,6 +130,9 @@ export const TRANSLATIONS = {
     toastSourceUpdatedTitle: 'Source updated',
     toastStoppedTitle: 'Local News stopped',
     toastStoppedBody: 'The server has shut down cleanly. You can close this tab.',
+    toastRestoredTitle: 'Sources restored',
+    toastRestoredBody: (n) => `Restored ${n} ${n === 1 ? 'source' : 'sources'} from your browser backup.`,
+    toastRestoreFailedTitle: 'Couldn’t restore sources',
   },
 
   sr: {
@@ -182,6 +186,7 @@ export const TRANSLATIONS = {
     statusReady: 'Spremno za osvežavanje',
     statusOffline: 'Server nije dostupan',
     statusChecking: 'Proveravam izvore…',
+    statusRestoring: 'Vraćam tvoje izvore…',
     statusLoading: 'Učitavam vesti…',
     statusUpdated: (rel) => `Osveženo ${rel}`,
     statusAttention: (n) => `${n} ${n === 1 ? 'izvor zahteva' : 'izvora zahtevaju'} pažnju`,
@@ -261,5 +266,8 @@ export const TRANSLATIONS = {
     toastSourceUpdatedTitle: 'Izvor ažuriran',
     toastStoppedTitle: 'Local News je zaustavljen',
     toastStoppedBody: 'Server je uspešno zaustavljen. Možeš zatvoriti ovaj tab.',
+    toastRestoredTitle: 'Izvori su vraćeni',
+    toastRestoredBody: (n) => `Vraćeno ${n} ${n === 1 ? 'izvor' : 'izvora'} iz bekap kopije u pregledaču.`,
+    toastRestoreFailedTitle: 'Vraćanje izvora nije uspelo',
   },
 };

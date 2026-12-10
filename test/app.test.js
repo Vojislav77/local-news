@@ -168,6 +168,23 @@ test('serves the local API, saves sources, detects new articles, and deletes sou
     const imported = await importResponse.json();
     assert.equal(imported.imported.added, 1);
     assert.equal(imported.sources.length, 1);
+
+    // Simulate a Render Free ephemeral disk reset + browser backup restore with customName flag
+    const resetDelete = await request(`/api/sources/${sourceId}`, { method: 'DELETE' });
+    assert.equal(resetDelete.status, 200);
+
+    const backupRestore = await postJson('/api/sources/import', {
+      sources: [
+        { url: `${fixture.origin}/feed.xml`, name: 'Example Chronicle', customName: false, category: 'City' },
+      ],
+    });
+    assert.equal(backupRestore.status, 200);
+    const restored = await backupRestore.json();
+    assert.equal(restored.imported.added, 1);
+    assert.equal(restored.sources.length, 1);
+    assert.equal(restored.sources[0].customName, false);
+    assert.equal(restored.sources[0].category, 'City');
+    assert.equal(restored.articles.length, 3);
   } finally {
     await app.close();
     await fixture.close();

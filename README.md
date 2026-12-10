@@ -74,7 +74,7 @@ PORT=4400 npm start
 3. Click the **Install Local News** icon in the browser's address bar.
 4. Pin it to your **taskbar** to see live unread story counts on the app icon.
 
-> **Note about GitHub Pages:** GitHub Pages only hosts static files and cannot run `server.js` (which fetches RSS feeds and stores `data/store.json`). To install Local News from a public URL, deploy this repository to a Node.js host (e.g., Render, Railway, Fly.io, or a VPS), or run `npm start` locally and install the PWA from `http://127.0.0.1:4317`.
+> **Note about GitHub Pages & Free Cloud Hosts:** GitHub Pages only hosts static files and cannot run `server.js` (which fetches RSS feeds and stores `data/store.json`). To install Local News from a public URL, deploy this repository to a Node.js host (e.g., Render, Railway, Fly.io, or a VPS), or run `npm start` locally and install the PWA from `http://127.0.0.1:4317`. On free tiers with ephemeral disks (such as Render Free), Local News automatically backs up your sources and saved bookmarks in your browser's `localStorage` and restores them whenever the server wakes up empty after a sleep or redeploy.
 
 ## Scripts
 

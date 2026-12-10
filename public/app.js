@@ -10,7 +10,10 @@ const STORAGE_KEYS = {
   density: 'local-news-density',
   sortMode: 'local-news-sort-mode',
   lang: 'local-news-lang',
+  sourcesBackup: 'local-news-sources-backup',
+  savedBackup: 'local-news-saved-backup',
 };
+const MAX_SAVED_BACKUP_IDS = 500;
 
 const darkMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
@@ -32,6 +35,7 @@ const state = {
   meta: { lastRefreshAt: null, lastAttemptAt: null, newCount: 0, savedCount: 0 },
   loading: true,
   initializing: false,
+  restoring: false,
   refreshing: false,
   refreshingSourceIds: new Set(),
   adding: false,
@@ -598,6 +602,13 @@ function updateStatus() {
     return;
   }
 
+  if (state.restoring) {
+    elements.refreshStatus.classList.add('is-refreshing');
+    elements.statusText.textContent = t('statusRestoring');
+    elements.refreshStatus.title = t('statusRestoring');
+    return;
+  }
+
   if (state.refreshing || state.refreshingSourceIds.size > 0) {
     elements.refreshStatus.classList.add('is-refreshing');
     elements.statusText.textContent = t('statusChecking');
@@ -1089,10 +1100,136 @@ function showLessStories() {
   updateCounters();
 }
 
+function loadSourcesBackup() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.sourcesBackup);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((item) => item && typeof item.url === 'string' && item.url.trim())
+      .map((item) => ({
+        url: item.url.trim(),
+        name: typeof item.name === 'string' ? item.name : '',
+        customName: Boolean(item.customName),
+        category: typeof item.category === 'string' ? item.category : '',
+      }));
+  } catch {
+    return [];
+  }
+}
+
+function saveSourcesBackup(sources) {
+  try {
+    const snapshot = (Array.isArray(sources) ? sources : [])
+      .filter((source) => source && typeof source.url === 'string' && source.url.trim())
+      .map((source) => ({
+        url: source.url,
+        name: source.name || '',
+        customName: Boolean(source.customName),
+        category: source.category || '',
+      }));
+    localStorage.setItem(STORAGE_KEYS.sourcesBackup, JSON.stringify(snapshot));
+  } catch {
+    // Ignore storage quota or private-mode restrictions.
+  }
+}
+
+function loadSavedBackup() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.savedBackup);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((id) => typeof id === 'string' && id) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveSavedBackup(ids) {
+  try {
+    const unique = [...new Set(ids)].slice(-MAX_SAVED_BACKUP_IDS);
+    localStorage.setItem(STORAGE_KEYS.savedBackup, JSON.stringify(unique));
+  } catch {
+    // Ignore storage quota or private-mode restrictions.
+  }
+}
+
+function syncSavedBackupFromArticles(articles) {
+  const savedOnServer = (Array.isArray(articles) ? articles : [])
+    .filter((article) => article?.isSaved && article.id)
+    .map((article) => article.id);
+  if (savedOnServer.length === 0) return;
+  saveSavedBackup([...loadSavedBackup(), ...savedOnServer]);
+}
+
+function updateSavedBackupId(articleId, isSaved) {
+  const current = loadSavedBackup().filter((id) => id !== articleId);
+  if (isSaved) current.push(articleId);
+  saveSavedBackup(current);
+}
+
+async function restoreSavedBookmarks() {
+  const savedIds = new Set(loadSavedBackup());
+  if (savedIds.size === 0) return;
+  const toRestore = state.articles.filter((article) => savedIds.has(article.id) && !article.isSaved);
+  if (toRestore.length === 0) return;
+
+  for (const article of toRestore) article.isSaved = true;
+  renderArticles();
+  updateCounters();
+
+  await Promise.allSettled(
+    toRestore.map((article) => api(`/api/articles/${encodeURIComponent(article.id)}/save`, {
+      method: 'POST',
+      body: { saved: true },
+    })),
+  );
+}
+
+async function restoreSourcesFromBackup() {
+  if (state.restoring) return false;
+  const backup = loadSourcesBackup();
+  if (backup.length === 0) return false;
+
+  state.restoring = true;
+  state.refreshing = true;
+  updateStatus();
+  updateControls();
+  updateBusy();
+  if (state.articles.length === 0) renderSkeletons(6);
+
+  try {
+    const payload = await api('/api/sources/import', {
+      method: 'POST',
+      body: { sources: backup },
+    });
+    applyFeed(payload);
+    await restoreSavedBookmarks();
+    if (state.sources.length > 0) {
+      toast('info', t('toastRestoredTitle'), t('toastRestoredBody', state.sources.length));
+    }
+    return true;
+  } catch (error) {
+    toast('error', t('toastRestoreFailedTitle'), error.message);
+    return false;
+  } finally {
+    state.restoring = false;
+    state.refreshing = false;
+    updateStatus();
+    updateControls();
+    updateBusy();
+  }
+}
+
 function applyFeed(payload) {
   state.articles = Array.isArray(payload?.articles) ? payload.articles : [];
   state.sources = Array.isArray(payload?.sources) ? payload.sources : [];
   state.meta = payload?.meta || state.meta;
+  if (state.sources.length > 0) {
+    saveSourcesBackup(state.sources);
+    syncSavedBackupFromArticles(state.articles);
+  }
   if (state.selectedSourceId && !state.sources.some((source) => source.id === state.selectedSourceId)) {
     state.selectedSourceId = null;
     state.visibleCount = STORIES_PAGE_SIZE;
@@ -1207,6 +1344,11 @@ async function refreshSingleSource(source) {
       toast('success', `${source.name} refreshed`, 'Checked for new stories.');
     }
   } catch (error) {
+    if (error.code === 'SOURCE_NOT_FOUND' && loadSourcesBackup().length > 0) {
+      state.refreshingSourceIds.delete(source.id);
+      await restoreSourcesFromBackup();
+      return;
+    }
     toast('error', `Couldn’t refresh ${source.name}`, error.message);
   } finally {
     state.refreshingSourceIds.delete(source.id);
@@ -1227,6 +1369,11 @@ async function refreshFeed({ force = false, auto = false } = {}) {
 
   try {
     const payload = await api('/api/refresh', { method: 'POST', body: { force } });
+    if ((payload.sources?.length || 0) === 0 && loadSourcesBackup().length > 0) {
+      state.refreshing = false;
+      await restoreSourcesFromBackup();
+      return;
+    }
     applyFeed(payload);
 
     const summary = payload.refresh || {};
@@ -1307,6 +1454,7 @@ async function toggleArticleSaved(card) {
       method: 'POST',
       body: { saved: nextSaved },
     });
+    updateSavedBackupId(articleId, nextSaved);
   } catch (error) {
     article.isSaved = !nextSaved;
     renderArticles();
@@ -1365,9 +1513,14 @@ async function initialize() {
 
   try {
     const payload = await api('/api/feed');
-    applyFeed(payload);
-    if (state.sources.length > 0) {
-      await refreshFeed({ auto: true, force: false });
+    if ((payload.sources?.length || 0) === 0 && loadSourcesBackup().length > 0) {
+      const restored = await restoreSourcesFromBackup();
+      if (!restored) applyFeed(payload);
+    } else {
+      applyFeed(payload);
+      if (state.sources.length > 0) {
+        await refreshFeed({ auto: true, force: false });
+      }
     }
   } catch (error) {
     state.loading = false;
@@ -1448,6 +1601,10 @@ async function saveSourceEdits(source, name, category) {
     applyFeed(payload);
     toast('success', 'Source updated', `${payload.source?.name || source.name} was updated.`);
   } catch (error) {
+    if (error.code === 'SOURCE_NOT_FOUND' && loadSourcesBackup().length > 0) {
+      await restoreSourcesFromBackup();
+      return;
+    }
     toast('error', 'Couldn’t update source', error.message);
   }
 }
@@ -1456,6 +1613,8 @@ async function removeSource(source) {
   try {
     const payload = await api(`/api/sources/${encodeURIComponent(source.id)}`, { method: 'DELETE' });
     applyFeed(payload);
+    // Explicitly persist even an empty list when the user intentionally deletes their last source.
+    saveSourcesBackup(state.sources);
     toast('success', 'Source removed', `${source.name} was removed from your feed.`);
   } catch (error) {
     toast('error', 'Couldn’t remove source', error.message);
