@@ -8,7 +8,7 @@ const MIX_PER_SOURCE = 3;
 const STORAGE_KEYS = {
   theme: 'local-news-theme',
   density: 'local-news-density',
-  sortMode: 'local-news-sort-mode',
+  sortMode: 'local-news-sort-mode-v2',
   lang: 'local-news-lang',
   sourcesBackup: 'local-news-sources-backup',
   savedBackup: 'local-news-saved-backup',
@@ -46,7 +46,7 @@ const state = {
   selectedCategory: '',
   filterMode: 'all', // 'all' | 'unread' | 'saved'
   searchQuery: '',
-  sortMode: localStorage.getItem(STORAGE_KEYS.sortMode) === 'latest' ? 'latest' : 'mixed',
+  sortMode: localStorage.getItem(STORAGE_KEYS.sortMode) === 'mixed' ? 'mixed' : 'latest',
   density: localStorage.getItem(STORAGE_KEYS.density) === 'compact' ? 'compact' : 'cards',
   theme: initialTheme(),
   lang: initialLang(),
@@ -536,7 +536,33 @@ function mixArticlesBySource(articles, perSource = MIX_PER_SOURCE) {
   return mixed;
 }
 
+function safeTimestamp(value) {
+  const timestamp = Date.parse(value ?? '');
+  return Number.isFinite(timestamp) ? timestamp : 0;
+}
+
+function articleSortTime(article, now = Date.now()) {
+  const published = safeTimestamp(article.publishedAt);
+  if (published > 0) {
+    return Math.min(published, now);
+  }
+  const seen = safeTimestamp(article.firstSeenAt);
+  const order = Number.isFinite(article.order) ? Math.max(0, article.order) : 0;
+  return Math.max(0, seen - order * 60_000);
+}
+
+function compareByNewest(a, b, now = Date.now()) {
+  const aTime = articleSortTime(a, now);
+  const bTime = articleSortTime(b, now);
+  if (bTime !== aTime) return bTime - aTime;
+  const aSeen = safeTimestamp(a.firstSeenAt);
+  const bSeen = safeTimestamp(b.firstSeenAt);
+  if (bSeen !== aSeen) return bSeen - aSeen;
+  return (a.order || 0) - (b.order || 0);
+}
+
 function filteredArticles() {
+  const now = Date.now();
   let list = state.articles;
 
   if (state.selectedSourceId) {
@@ -562,7 +588,7 @@ function filteredArticles() {
   }
 
   // Always surface newly arrived (unread) stories at the very top, newest first,
-  // instead of burying them inside 3-per-source groups further down the page.
+  // and keep the rest ordered newest first (unless the user explicitly opts into Mix).
   if (state.filterMode !== 'saved') {
     const fresh = [];
     const rest = [];
@@ -570,17 +596,20 @@ function filteredArticles() {
       if (article.isNew) fresh.push(article);
       else rest.push(article);
     }
+    fresh.sort((a, b) => compareByNewest(a, b, now));
+    rest.sort((a, b) => compareByNewest(a, b, now));
     const orderedRest = !state.selectedSourceId && state.sortMode === 'mixed'
       ? mixArticlesBySource(rest, MIX_PER_SOURCE)
       : rest;
     return [...fresh, ...orderedRest];
   }
 
+  const orderedSaved = [...list].sort((a, b) => compareByNewest(a, b, now));
   if (!state.selectedSourceId && state.sortMode === 'mixed') {
-    return mixArticlesBySource(list, MIX_PER_SOURCE);
+    return mixArticlesBySource(orderedSaved, MIX_PER_SOURCE);
   }
 
-  return list;
+  return orderedSaved;
 }
 
 function errorSourceCount() {
