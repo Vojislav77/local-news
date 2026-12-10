@@ -364,7 +364,8 @@ async function serveStatic(req, res, pathname, publicDir) {
   const cacheableAsset = new Set(['.png', '.ico', '.svg', '.webp', '.woff2']).has(extension);
   const headers = {
     ...SECURITY_HEADERS,
-    'Cache-Control': cacheableAsset ? 'public, max-age=86400' : 'no-cache',
+    'Cache-Control': cacheableAsset ? 'public, max-age=86400' : 'no-store, no-cache, must-revalidate',
+    ...(cacheableAsset ? {} : { Pragma: 'no-cache' }),
     'Content-Type': contentType,
     'Content-Length': stat.size,
   };

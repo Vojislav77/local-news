@@ -1,4 +1,4 @@
-/* Lightweight Service Worker for Local News PWA installability & app badging (v2) */
+/* Lightweight Service Worker for Local News PWA installability & app badging (v3) */
 
 self.addEventListener('install', () => {
   self.skipWaiting();
@@ -10,10 +10,12 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   // Only handle same-origin GET requests; never intercept cross-origin article images.
+  // Always bypass HTTP cache for app shell files so deploys take effect immediately.
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
-  event.respondWith(fetch(event.request));
+  const isAsset = /\.(?:png|ico|svg|webp|woff2)$/i.test(url.pathname);
+  event.respondWith(isAsset ? fetch(event.request) : fetch(event.request, { cache: 'no-store' }));
 });
 
 self.addEventListener('message', (event) => {

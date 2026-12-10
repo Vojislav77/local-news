@@ -373,7 +373,9 @@ function updateAppBadge(count) {
 
 function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
-  navigator.serviceWorker.register('/sw.js').catch(() => {});
+  navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
+    .then((registration) => registration.update().catch(() => {}))
+    .catch(() => {});
 }
 
 /* ==========================================================================
@@ -972,10 +974,10 @@ function renderArticles() {
     }
 
     const time = card.querySelector('.story-time');
-    const timeValue = article.publishedAt || article.firstSeenAt;
+    const timeValue = article.publishedAt || (article.isNew ? article.firstSeenAt : '');
     time.dataset.time = timeValue || '';
-    time.textContent = formatRelative(timeValue);
-    time.title = fullDate(timeValue);
+    time.textContent = timeValue ? formatRelative(timeValue) : t('recently');
+    time.title = timeValue ? fullDate(timeValue) : '';
 
     fragment.append(card);
   }
