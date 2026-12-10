@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Atom Daily</title>
+  <link href="https://atom.example/" rel="alternate" />
+  <updated>2026-11-06T12:00:00Z</updated>
+  <entry>
+    <title>First atom story</title>
+    <link rel="alternate" type="text/html" href="https://atom.example/story-one" />
+    <updated>2026-11-06T12:00:00Z</updated>
+    <summary>A short summary of the first atom story.</summary>
+    <link rel="enclosure" type="image/jpeg" href="https://atom.example/images/one.jpg" />
+  </entry>
+  <entry>
+    <title>Second atom story</title>
+    <link rel="alternate" href="https://atom.example/story-two" />
+    <published>2026-11-05T08:15:00Z</published>
+    <content type="html">&lt;p&gt;The second story has a longer body.&lt;/p&gt;</content>
+  </entry>
+</feed>

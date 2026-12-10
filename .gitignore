@@ -1,0 +1,10 @@
+node_modules/
+data/store.json
+data/server.log
+data/server-error.log
+data/*.tmp
+data/*.corrupt-*
+.edge-temp/
+*.log
+.DS_Store
+Thumbs.db

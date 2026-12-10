@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"
+     xmlns:media="http://search.yahoo.com/mrss/"
+     xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Example Chronicle</title>
+    <link>https://example.com</link>
+    <description>Local news from Example City.</description>
+    <item>
+      <title>Transit line opens ahead of schedule</title>
+      <link>https://example.com/news/transit-line</link>
+      <pubDate>Sat, 08 Nov 2026 07:00:00 GMT</pubDate>
+      <description>The long-awaited east-west line carried its first passengers this morning.</description>
+    </item>
+    <item>
+      <title>City council approves new riverside park</title>
+      <link>https://example.com/news/riverside-park?utm_source=rss&amp;utm_medium=feed</link>
+      <guid isPermaLink="true">https://example.com/news/riverside-park</guid>
+      <pubDate>Wed, 05 Nov 2026 09:30:00 GMT</pubDate>
+      <description><![CDATA[<p>The council voted 7&ndash;2 to fund the park along the north bank.</p>]]></description>
+      <media:content url="https://example.com/images/park.jpg" medium="image" />
+    </item>
+    <item>
+      <title>Library extends weekend hours</title>
+      <link>https://example.com/news/library-hours</link>
+      <pubDate>Tue, 04 Nov 2026 15:00:00 GMT</pubDate>
+      <description>Weekend hours begin on Saturday at both branches.</description>
+    </item>
+  </channel>
+</rss>

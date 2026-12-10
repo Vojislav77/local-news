@@ -1,0 +1,18 @@
+{
+  "name": "local-news",
+  "version": "2.0.0",
+  "private": true,
+  "license": "MIT",
+  "description": "A calm, private, zero-dependency personal news reader with a Windows 11 inspired interface.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "start:open": "node server.js --open",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "icons": "python tools/make-icons.py"
+  },
+  "engines": {
+    "node": ">=18.17"
+  }
+}

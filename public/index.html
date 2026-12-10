@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#eef4fa" id="themeColorMeta">
+  <meta name="description" content="Local News brings the websites you trust into one calm, beautifully simple feed. It runs entirely on your computer.">
+  <title>Local News — Your personal newsroom</title>
+
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" id="dynamicFavicon">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
+  <link rel="alternate icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Local News">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="msapplication-TileColor" content="transparent">
+  <meta name="msapplication-TileImage" content="/assets/mstile-150.png">
+  <meta name="msapplication-config" content="/browserconfig.xml">
+
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <span class="ambient-orb ambient-orb-one"></span>
+    <span class="ambient-orb ambient-orb-two"></span>
+    <span class="ambient-orb ambient-orb-three"></span>
+  </div>
+
+  <header class="appbar">
+    <div class="appbar-inner">
+      <a class="brand" href="/" aria-label="Local News home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 512 512">
+            <defs>
+              <linearGradient id="brandPaper" x1="120" y1="60" x2="410" y2="460" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FFFFFF"></stop>
+                <stop offset="0.6" stop-color="#F9FDFF"></stop>
+                <stop offset="1" stop-color="#E0F1FF"></stop>
+              </linearGradient>
+              <linearGradient id="brandFold" x1="340" y1="50" x2="424" y2="132" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#C8E8FF"></stop>
+                <stop offset="1" stop-color="#8ACAF5"></stop>
+              </linearGradient>
+            </defs>
+            <g transform="rotate(-9 260 240)">
+              <rect x="123" y="72" width="289" height="356" rx="41" fill="#D2E8FA" fill-opacity=".93" stroke="#0F6CBD" stroke-opacity=".28" stroke-width="5"></rect>
+            </g>
+            <path d="M93 91C93 68.4 111.4 50 134 50h207l82 82v289c0 22.6-18.4 41-41 41H134c-22.6 0-41-18.4-41-41V91Z" fill="url(#brandPaper)" stroke="#0F6CBD" stroke-opacity=".32" stroke-width="5"></path>
+            <path d="M341 50l82 82h-54c-15.5 0-28-12.5-28-28V50Z" fill="url(#brandFold)" stroke="#0F6CBD" stroke-opacity=".35" stroke-width="4" stroke-linejoin="round"></path>
+            <rect x="126" y="108" width="107" height="26" rx="13" fill="#0F6CBD"></rect>
+            <rect x="126" y="157" width="247" height="28" rx="14" fill="#0B6FC0"></rect>
+            <rect x="126" y="202" width="186" height="21" rx="10.5" fill="#0B6FC0" opacity=".92"></rect>
+            <rect x="126" y="252" width="247" height="13" rx="6.5" fill="#8CC6EE"></rect>
+            <rect x="126" y="280" width="210" height="13" rx="6.5" fill="#8CC6EE"></rect>
+            <rect x="126" y="308" width="148" height="13" rx="6.5" fill="#ACD8F6"></rect>
+            <circle cx="348" cy="364" r="38" fill="#FFB900" stroke="#FFFFFF" stroke-width="10"></circle>
+            <circle cx="348" cy="364" r="9.5" fill="#FFFFFF" opacity=".94"></circle>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <span class="brand-name">Local News</span>
+          <span class="brand-tagline" id="brandTagline">Your personal newsroom</span>
+        </span>
+      </a>
+
+      <div class="appbar-actions">
+        <div class="refresh-status" id="refreshStatus" aria-live="polite">
+          <span class="status-light" id="statusLight" aria-hidden="true"></span>
+          <span class="status-text" id="statusText">Not refreshed yet</span>
+        </div>
+        <button class="button button-secondary icon-pill-button" id="langToggleButton" type="button" title="Prebaci na srpski (latinica)">
+          <span id="langToggleLabel">SR</span>
+        </button>
+        <button class="button button-secondary icon-pill-button" id="themeToggleButton" type="button" title="Switch to dark theme">
+          <svg class="icon" id="themeIcon" aria-hidden="true"><use href="#i-moon"></use></svg>
+          <span id="themeToggleLabel">Dark</span>
+        </button>
+        <button class="button button-secondary refresh-button" id="refreshButton" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
+          <span>Refresh</span>
+        </button>
+        <button class="button button-secondary icon-only-button" id="quitServerButton" type="button" title="Stop Local News server" aria-label="Stop Local News server">
+          <svg class="icon" aria-hidden="true"><use href="#i-power"></use></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="eyebrow-dot"></span> <span id="heroEyebrow">A quieter way to catch up</span></span>
+        <h1 id="heroTitle"><span id="heroTitleLine1">Your local news,</span><br><span id="heroTitleLine2">in one place.</span></h1>
+        <p class="hero-text" id="heroText">Add the news sites you trust. Local News checks them for fresh stories and keeps everything in one clean, calm feed.</p>
+      </div>
+
+      <div class="source-panel">
+        <form class="add-source" id="addSourceForm" novalidate>
+          <label class="field-label" for="sourceUrl" id="sourceUrlLabel">Add a website or feed</label>
+          <div class="input-shell">
+            <svg class="input-icon icon" aria-hidden="true"><use href="#i-link"></use></svg>
+            <input
+              id="sourceUrl"
+              name="url"
+              type="text"
+              inputmode="url"
+              autocomplete="url"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="example.com or example.com/feed"
+              aria-describedby="sourceHint sourceFormMessage"
+            >
+            <button class="button button-primary add-button" id="addSourceButton" type="submit">
+              <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+              <span class="button-label">Add source</span>
+            </button>
+          </div>
+          <p class="field-hint" id="sourceHint">RSS and Atom feeds are found automatically. Plain news pages work too.</p>
+          <p class="form-message" id="sourceFormMessage" role="alert"></p>
+        </form>
+
+        <div class="privacy-note">
+          <span class="privacy-icon" aria-hidden="true">
+            <svg class="icon"><use href="#i-shield"></use></svg>
+          </span>
+          <p><strong id="privacyStrong">Private by design.</strong> <span id="privacyBody">Your sources stay on this computer. The only network requests are to the sites you add.</span></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sources-panel" aria-labelledby="sourcesTitle">
+      <div class="section-head sources-head">
+        <div>
+          <div class="section-title-group">
+            <h2 id="sourcesTitle">Sources</h2>
+            <span class="count-badge" id="sourceCount">0</span>
+          </div>
+          <p class="section-hint" id="sourcesHint">Add at least one source to start your feed.</p>
+        </div>
+        <div class="source-tools">
+          <input type="file" id="importFileInput" accept=".opml,.xml,.json,application/json,text/xml,application/xml" hidden>
+          <button class="tool-button" id="importSourcesButton" type="button" title="Import sources from OPML or JSON">
+            <svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>
+            <span id="importSourcesLabel">Import</span>
+          </button>
+          <button class="tool-button" id="exportOpmlButton" type="button" title="Export sources as OPML">
+            <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+            <span>OPML</span>
+          </button>
+          <button class="tool-button" id="exportJsonButton" type="button" title="Export sources as JSON">
+            <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+            <span>JSON</span>
+          </button>
+        </div>
+      </div>
+      <div class="category-bar" id="categoryBar" hidden></div>
+      <div class="source-list" id="sourceList"></div>
+    </section>
+
+    <section class="stories-section" aria-labelledby="storiesTitle">
+      <div class="section-head stories-head">
+        <div>
+          <div class="title-row">
+            <h2 id="storiesTitle">Latest stories</h2>
+            <span class="new-count" id="newCount" aria-live="polite" hidden>0 new</span>
+            <button class="mark-read-button" id="markAllReadButton" type="button" hidden title="Mark all visible stories as read">
+              <svg class="icon" aria-hidden="true"><use href="#i-check-double"></use></svg>
+              <span id="markAllReadLabel">Mark all read</span>
+            </button>
+            <button class="filter-reset" id="clearSourceFilter" type="button" hidden title="Show stories from all sources">
+              <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+              <span id="allSourcesLabel">All sources</span>
+            </button>
+          </div>
+          <p class="section-hint" id="feedSummary" aria-live="polite">Nothing here yet.</p>
+        </div>
+        <div class="auto-refresh-note">
+          <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+          <span id="autoRefreshNote">Auto-refreshes every 10 min</span>
+        </div>
+      </div>
+
+      <div class="feed-toolbar" id="feedToolbar">
+        <div class="search-box">
+          <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"></use></svg>
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Search headlines…"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Search headlines"
+          >
+          <button class="icon-button search-clear" id="clearSearchButton" type="button" hidden aria-label="Clear search">
+            <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+          </button>
+        </div>
+
+        <div class="toolbar-controls">
+          <div class="segmented" role="group" aria-label="Filter stories">
+            <button class="segment-button is-active" type="button" data-filter="all" id="filterAllButton">All</button>
+            <button class="segment-button" type="button" data-filter="unread" id="filterUnreadButton">Unread</button>
+            <button class="segment-button" type="button" data-filter="saved" id="filterSavedButton">
+              <span>Saved</span>
+              <span class="segment-count" id="savedCountBadge" hidden>0</span>
+            </button>
+          </div>
+
+          <button class="tool-button" id="sortModeButton" type="button" title="Toggle between balanced mix (3 per source) and newest first">
+            <svg class="icon" aria-hidden="true"><use href="#i-shuffle"></use></svg>
+            <span id="sortModeLabel">Mix (3 each)</span>
+          </button>
+
+          <button class="tool-button" id="densityButton" type="button" title="Switch between card grid and compact list">
+            <svg class="icon" id="densityIcon" aria-hidden="true"><use href="#i-list"></use></svg>
+            <span id="densityLabel">Compact</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="story-grid" id="storyGrid" aria-busy="true"></div>
+
+      <div class="list-more" id="listMore" hidden>
+        <button class="button button-secondary" id="showMoreButton" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+          <span id="showMoreLabel">Show 15 more stories</span>
+        </button>
+        <button class="text-button" id="showLessButton" type="button" hidden>Show only the latest 15</button>
+      </div>
+
+      <div class="empty-state" id="emptyState" hidden>
+        <div class="empty-art" aria-hidden="true">
+          <span class="empty-halo"></span>
+          <img src="/assets/icon-128.png" width="128" height="128" alt="">
+        </div>
+        <h3 id="emptyTitle">A fresh feed starts here</h3>
+        <p id="emptyText">Add a news website above and Local News will start gathering stories for you.</p>
+        <button class="button button-secondary" id="emptyAction" type="button" hidden>Refresh feed</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>Local News <span class="footer-separator" aria-hidden="true">·</span> <span id="footerLeft">Running quietly on this PC</span></p>
+    <p class="footer-note" id="footerNote">Windows 11 inspired. No accounts, no tracking.</p>
+  </footer>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="false"></div>
+
+  <dialog class="dialog" id="removeDialog" aria-labelledby="removeDialogTitle">
+    <form method="dialog" class="dialog-body">
+      <div class="dialog-icon" aria-hidden="true">
+        <svg class="icon"><use href="#i-trash"></use></svg>
+      </div>
+      <div class="dialog-copy">
+        <h2 id="removeDialogTitle">Remove this source?</h2>
+        <p><strong id="removeSourceName">This source</strong> <span id="removeDialogBody">and its saved stories will disappear from your feed. The website itself will not be changed.</span></p>
+      </div>
+      <div class="dialog-actions">
+        <button class="button button-secondary" value="cancel" type="submit" id="removeCancelButton">Cancel</button>
+        <button class="button button-danger" value="confirm" type="submit" id="confirmRemoveButton">Remove source</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="editSourceDialog" aria-labelledby="editSourceDialogTitle">
+    <form method="dialog" class="dialog-body dialog-form" id="editSourceForm">
+      <div class="dialog-copy">
+        <h2 id="editSourceDialogTitle">Edit source</h2>
+        <p class="dialog-sub" id="editSourceUrl"></p>
+      </div>
+      <div class="dialog-fields">
+        <label class="dialog-field">
+          <span id="editNameLabel">Display name</span>
+          <input id="editSourceNameInput" type="text" maxlength="90" placeholder="Source name">
+        </label>
+        <label class="dialog-field">
+          <span id="editCategoryLabel">Category / tag (optional)</span>
+          <input id="editSourceCategoryInput" type="text" maxlength="40" placeholder="e.g. Local, Tech, World">
+        </label>
+      </div>
+      <div class="dialog-actions">
+        <button class="button button-secondary" value="cancel" type="submit" id="editCancelButton">Cancel</button>
+        <button class="button button-primary" value="confirm" type="submit" id="editSaveButton">Save changes</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="quitDialog" aria-labelledby="quitDialogTitle">
+    <form method="dialog" class="dialog-body">
+      <div class="dialog-icon" aria-hidden="true">
+        <svg class="icon"><use href="#i-power"></use></svg>
+      </div>
+      <div class="dialog-copy">
+        <h2 id="quitDialogTitle">Stop Local News server?</h2>
+        <p id="quitDialogBody">This will cleanly shut down the local background server. You can restart it anytime with npm start.</p>
+      </div>
+      <div class="dialog-actions">
+        <button class="button button-secondary" value="cancel" type="submit" id="quitCancelButton">Cancel</button>
+        <button class="button button-danger" value="confirm" type="submit" id="quitConfirmButton">Stop server</button>
+      </div>
+    </form>
+  </dialog>
+
+  <template id="sourceChipTemplate">
+    <div class="source-chip">
+      <button class="source-filter" type="button">
+        <span class="source-avatar" aria-hidden="true"></span>
+        <span class="source-copy">
+          <span class="source-name-row">
+            <span class="source-name"></span>
+            <span class="source-category-tag" hidden></span>
+          </span>
+          <span class="source-meta"></span>
+        </span>
+      </button>
+      <span class="source-selected-mark" aria-hidden="true">
+        <svg class="icon"><use href="#i-check"></use></svg>
+      </span>
+      <span class="source-warning" aria-hidden="true">
+        <svg class="icon"><use href="#i-alert"></use></svg>
+      </span>
+      <div class="source-actions">
+        <button class="icon-button source-action source-refresh" type="button" title="Refresh this source">
+          <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
+        </button>
+        <button class="icon-button source-action source-edit" type="button" title="Edit source">
+          <svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg>
+        </button>
+        <button class="icon-button source-action source-remove" type="button" title="Remove source">
+          <svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+    </div>
+  </template>
+
+  <template id="storyCardTemplate">
+    <article class="story-card">
+      <a class="story-link" target="_blank" rel="noopener noreferrer">
+        <div class="story-media">
+          <img class="story-image" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+          <div class="story-fallback" aria-hidden="true">
+            <span class="fallback-ring"></span>
+            <span class="fallback-letter"></span>
+            <span class="fallback-lines"><i></i><i></i><i></i></span>
+          </div>
+          <span class="new-badge">New</span>
+        </div>
+        <div class="story-content">
+          <div class="story-source">
+            <span class="story-source-dot" aria-hidden="true"></span>
+            <span class="story-source-name"></span>
+          </div>
+          <h3 class="story-title"></h3>
+          <p class="story-excerpt"></p>
+          <div class="story-footer">
+            <span class="story-time" data-time=""></span>
+            <span class="story-open" aria-hidden="true">
+              <svg class="icon"><use href="#i-arrow-up-right"></use></svg>
+            </span>
+          </div>
+        </div>
+      </a>
+      <button class="story-save-button" type="button" aria-label="Save story for later" aria-pressed="false" title="Save for later">
+        <svg class="icon" aria-hidden="true"><use href="#i-bookmark"></use></svg>
+      </button>
+    </article>
+  </template>
+
+  <template id="skeletonTemplate">
+    <article class="story-card skeleton-card" aria-hidden="true">
+      <div class="skeleton-media shimmer"></div>
+      <div class="skeleton-content">
+        <span class="skeleton-line shimmer short"></span>
+        <span class="skeleton-line shimmer title"></span>
+        <span class="skeleton-line shimmer title second"></span>
+        <span class="skeleton-line shimmer"></span>
+        <span class="skeleton-line shimmer medium"></span>
+        <div class="skeleton-footer">
+          <span class="skeleton-line shimmer tiny"></span>
+          <span class="skeleton-dot shimmer"></span>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <svg class="svg-defs" aria-hidden="true" focusable="false">
+    <symbol id="i-refresh" viewBox="0 0 24 24">
+      <path d="M20 11a8 8 0 1 0-2.34 5.66" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+      <path d="M20 4.5V11h-6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"></path>
+    </symbol>
+    <symbol id="i-link" viewBox="0 0 24 24">
+      <path d="M10.2 13.8a4.5 4.5 0 0 0 6.36 0l2.1-2.1a4.5 4.5 0 0 0-6.36-6.36l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path>
+      <path d="M13.8 10.2a4.5 4.5 0 0 0-6.36 0l-2.1 2.1a4.5 4.5 0 0 0 6.36 6.36l1.1-1.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path>
+    </symbol>
+    <symbol id="i-x" viewBox="0 0 24 24">
+      <path d="m7 7 10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+    </symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24">
+      <path d="M4.5 7h15M9.5 7V4.8c0-.44.36-.8.8-.8h3.4c.44 0 .8.36.8.8V7M7 7l.75 12.1c.03.5.45.9.96.9h6.58c.5 0 .93-.4.96-.9L17 7M10 11v5M14 11v5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24">
+      <path d="M10.3 4.3 2.7 17.5a2 2 0 0 0 1.73 3h15.14a2 2 0 0 0 1.73-3L13.7 4.3a2 2 0 0 0-3.4 0Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path>
+      <path d="M12 9v4.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"></path>
+      <circle cx="12" cy="17" r="1.1" fill="currentColor"></circle>
+    </symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24">
+      <path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24">
+      <path d="M12 3.2c2.1 1.6 4.5 2.4 7 2.5v6.1c0 4.4-2.9 7.4-7 8.9-4.1-1.5-7-4.5-7-8.9V5.7c2.5-.1 4.9-.9 7-2.5Z" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round"></path>
+      <path d="m9.2 12.1 1.9 1.9 3.8-3.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.3" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
+      <path d="M12 7.4V12l3.2 1.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <path d="m5 12.4 4.4 4.3L19 7.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="i-check-double" viewBox="0 0 24 24">
+      <path d="m2.5 12.6 4.1 4.1 8.8-8.8M9.5 16.7l2.1 2.1 9.9-9.9" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="i-info" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
+      <path d="M12 11v5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"></path>
+      <circle cx="12" cy="7.8" r="1.05" fill="currentColor"></circle>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="6.8" fill="none" stroke="currentColor" stroke-width="1.75"></circle>
+      <path d="m16.2 16.2 4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"></path>
+    </symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24">
+      <path d="M6.5 4.8A1.8 1.8 0 0 1 8.3 3h7.4a1.8 1.8 0 0 1 1.8 1.8V20l-5.5-3.6L6.5 20V4.8Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.75"></circle>
+      <path d="M12 2.8v2.2M12 19v2.2M4.8 4.8l1.6 1.6M17.6 17.6l1.6 1.6M2.8 12H5M19 12h2.2M4.8 19.2l1.6-1.6M17.6 6.4l1.6-1.6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"></path>
+    </symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24">
+      <path d="M19.5 14.5A7.8 7.8 0 0 1 9.5 4.5a7.8 7.8 0 1 0 10 10Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24">
+      <rect x="3" y="4" width="18" height="12.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"></rect>
+      <path d="M8.5 20h7M12 16.5V20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path>
+    </symbol>
+    <symbol id="i-list" viewBox="0 0 24 24">
+      <path d="M8 6.5h12M8 12h12M8 17.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+      <circle cx="4.5" cy="6.5" r="1.1" fill="currentColor"></circle>
+      <circle cx="4.5" cy="12" r="1.1" fill="currentColor"></circle>
+      <circle cx="4.5" cy="17.5" r="1.1" fill="currentColor"></circle>
+    </symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24">
+      <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"></rect>
+      <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"></rect>
+      <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"></rect>
+      <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"></rect>
+    </symbol>
+    <symbol id="i-shuffle" viewBox="0 0 24 24">
+      <path d="M16 4h4v4M4 18l5.2-5.2M20 4l-6.2 6.2M16 20h4v-4M4 6l16 14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24">
+      <path d="M15.6 4.8a2.1 2.1 0 0 1 3 3L8.2 18.2 4 19.5l1.3-4.2L15.6 4.8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24">
+      <path d="M12 15V4.5M7.8 8.7 12 4.5l4.2 4.2M4.5 15.5v2.2A2.3 2.3 0 0 0 6.8 20h10.4a2.3 2.3 0 0 0 2.3-2.3v-2.2" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24">
+      <path d="M12 4.5V15M7.8 10.8 12 15l4.2-4.2M4.5 15.5v2.2A2.3 2.3 0 0 0 6.8 20h10.4a2.3 2.3 0 0 0 2.3-2.3v-2.2" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+    </symbol>
+    <symbol id="i-power" viewBox="0 0 24 24">
+      <path d="M12 3.5v8M7.2 6.6a7.5 7.5 0 1 0 9.6 0" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"></path>
+    </symbol>
+  </svg>
+
+  <noscript>
+    <div class="noscript">Local News needs JavaScript enabled to load your feed.</div>
+  </noscript>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
